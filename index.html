@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THOLLA — Royal Edition</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-mark">T</div>
+      <div>
+        <h1>THOLLA</h1>
+        <p>Custom Characters · Voice &amp; Throws · Rooms</p>
+      </div>
+      <span id="modeBadge" class="offline-pill">OFFLINE · BOTS</span>
+    </header>
+
+    <!-- LOBBY -->
+    <section id="lobby" class="panel lobby">
+      <div class="lobby-layout">
+        <!-- Main Lobby Column -->
+        <div class="lobby-main">
+          <div class="eyebrow">WELCOME TO THE ROYAL TABLE</div>
+          <h2>Enter the Lobby</h2>
+          <p class="muted">Play offline against bots, host a multiplayer room, or join a friend's room with your custom character and voice.</p>
+
+          <div class="primary-actions-row">
+            <button type="button" id="playOfflineBtn" class="primary">Play Offline</button>
+            <button type="button" id="openCreateRoomBtn" class="secondary">Create Room</button>
+            <button type="button" id="openJoinRoomBtn" class="secondary">Join Room</button>
+          </div>
+
+          <!-- Offline Setup Panel -->
+          <div id="offlinePanel" class="sub-panel">
+            <div class="form-grid">
+              <label>Total players
+                <select id="playerCount">
+                  <option value="2">2 players</option><option value="3">3 players</option>
+                  <option value="4" selected>4 players</option><option value="5">5 players</option>
+                  <option value="6">6 players</option><option value="7">7 players</option>
+                  <option value="8">8 players</option><option value="9">9 players</option>
+                </select>
+              </label>
+              <label>Bot difficulty
+                <select id="difficulty">
+                  <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" id="startBtn" class="primary">Start Offline Match &amp; Deal</button>
+          </div>
+
+          <!-- Create Room Panel -->
+          <div id="createRoomPanel" class="sub-panel hidden">
+            <h3>Create Multiplayer Room</h3>
+            <div class="form-grid">
+              <label>Table Seats (2–9)
+                <select id="onlineSeatCount">
+                  <option value="2">2 seats</option><option value="3">3 seats</option>
+                  <option value="4" selected>4 seats</option><option value="5">5 seats</option>
+                  <option value="6">6 seats</option><option value="7">7 seats</option>
+                  <option value="8">8 seats</option><option value="9">9 seats</option>
+                </select>
+              </label>
+              <label>Bot Difficulty (for empty seats)
+                <select id="onlineDifficulty">
+                  <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" id="createRoomBtn" class="primary">Generate Room Code</button>
+          </div>
+
+          <!-- Join Room Panel -->
+          <div id="joinRoomPanel" class="sub-panel hidden">
+            <h3>Join a Friend's Room</h3>
+            <div class="join-row">
+              <label class="grow">Room Code
+                <input id="joinCodeInput" maxlength="8" placeholder="e.g. THL42" style="text-transform:uppercase">
+              </label>
+              <button type="button" id="joinRoomBtn" class="primary join-btn">Join Room</button>
+            </div>
+          </div>
+
+          <!-- Room Waiting Lounge -->
+          <div id="roomLounge" class="room-lounge hidden">
+            <div class="lounge-top">
+              <div>
+                <span class="eyebrow">ROOM CODE</span>
+                <div class="code-row">
+                  <strong id="displayRoomCode" class="room-code-text">-----</strong>
+                  <button type="button" id="copyCodeBtn" class="secondary tiny-btn">Copy</button>
+                </div>
+              </div>
+              <span id="syncStatusPill" class="count-pill">Room Ready</span>
+            </div>
+            <div id="loungeMembers" class="lounge-members"></div>
+            <div class="lounge-footer">
+              <button type="button" id="startOnlineGameBtn" class="primary">Start Match (Empty = Bots)</button>
+              <button type="button" id="leaveRoomBtn" class="secondary">Leave</button>
+            </div>
+          </div>
+
+          <p class="tiny muted">All 52 cards dealt · No Jokers · Custom voice &amp; character synced</p>
+        </div>
+
+        <!-- Side Column: Your Character -->
+        <aside id="sideCharacterCard" class="side-character">
+          <div class="eyebrow">YOUR CHARACTER</div>
+          <div id="charExistsView" class="hidden">
+            <div id="sideCharPreviewBox" class="char-preview-box">
+              <div id="sideCharHands" class="side-hands">🤚🏽 ✋🏽</div>
+              <div id="sideCharFace" class="side-face">🧔🏽‍♂️</div>
+              <strong id="sideCharName" class="side-name">Nawab</strong>
+              <span id="sideCharMeta" class="tiny muted">Glide · Custom Voice</span>
+            </div>
+            <div class="side-actions">
+              <button type="button" id="testThollaVoiceBtn" class="secondary tiny-btn">Test Tholla</button>
+              <button type="button" id="testWinVoiceBtn" class="secondary tiny-btn">Test Win</button>
+              <button type="button" id="editCharBtn" class="primary tiny-btn">Edit Character</button>
+            </div>
+          </div>
+
+          <div id="charEmptyView" class="char-empty">
+            <div class="empty-icon">✨</div>
+            <strong>No Character Created Yet</strong>
+            <p class="tiny muted">Create your character with name, face, color, hands, throw animation &amp; voice.</p>
+            <button type="button" id="createCharOpenBtn" class="primary">Create Character</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHARACTER & VOICE CREATOR MODAL / PANEL -->
+    <section id="characterModal" class="modal-backdrop hidden" aria-modal="true" role="dialog">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow">CHARACTER &amp; VOICE STUDIO</div>
+            <h2 id="creatorTitle">Create Character</h2>
+          </div>
+          <button type="button" id="closeCharModalBtn" class="secondary tiny-btn">Close</button>
+        </div>
+
+        <div class="creator-grid">
+          <div class="creator-form">
+            <label>Character Name
+              <input id="charNameInput" maxlength="18" placeholder="Enter character name">
+            </label>
+
+            <div class="form-grid compact-grid">
+              <label>Character Color
+                <select id="charColorSelect">
+                  <option value="#2b6cb0">Royal Sapphire</option>
+                  <option value="#9b2c2c">Crimson Velvet</option>
+                  <option value="#2f855a">Emerald Jade</option>
+                  <option value="#b7791f">Imperial Gold</option>
+                  <option value="#6b46c1">Mystic Amethyst</option>
+                  <option value="#2d3748">Obsidian Slate</option>
+                </select>
+              </label>
+
+              <label>Card Throw Animation
+                <select id="charThrowSelect">
+                  <option value="glide">1. Classic Glide</option>
+                  <option value="slam">2. Power Slam</option>
+                  <option value="spin">3. Ninja Spin</option>
+                  <option value="curve">4. Curve Shot</option>
+                  <option value="royal">5. Royal Drop</option>
+                  <option value="snap">6. Lightning Snap</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="picker-mini-section">
+              <span class="label-title">Face</span>
+              <div id="faceChoices" class="choice-row"></div>
+            </div>
+
+            <div class="picker-mini-section">
+              <span class="label-title">Hands Style</span>
+              <div id="handsChoices" class="choice-row"></div>
+            </div>
+
+            <div class="form-grid compact-grid">
+              <label>Card Throw Sound Preset
+                <select id="throwSoundPreset">
+                  <option value="snap">Crisp Card Snap</option>
+                  <option value="whoosh">Air Whoosh</option>
+                  <option value="thud">Heavy Table Tap</option>
+                  <option value="chime">Royal Chime</option>
+                </select>
+              </label>
+
+              <label>Account ID (for Online Voice)
+                <input id="accountHandleInput" maxlength="20" placeholder="e.g. hurr_online">
+              </label>
+            </div>
+
+            <!-- Player's Own Tholla & Win Voice Upload / Record -->
+            <div class="voice-box">
+              <div class="eyebrow">ONLINE PLAYER VOICE (THOLLA &amp; WIN)</div>
+              <p class="tiny muted">Upload audio (MP3/WAV/OGG) or record your own voice so whenever your character gives Tholla or wins, your voice plays!</p>
+
+              <div class="voice-row">
+                <div class="voice-item">
+                  <strong>Tholla Voice</strong>
+                  <div class="voice-btns">
+                    <label class="file-upload-btn secondary tiny-btn">
+                      Upload
+                      <input type="file" id="thollaAudioFile" accept="audio/*" hidden>
+                    </label>
+                    <button type="button" id="recThollaBtn" class="secondary tiny-btn">Record</button>
+                    <button type="button" id="playThollaPreviewBtn" class="secondary tiny-btn">Play</button>
+                  </div>
+                  <span id="thollaVoiceStatus" class="tiny muted">Default synth voice</span>
+                </div>
+
+                <div class="voice-item">
+                  <strong>Win / Jeet Voice</strong>
+                  <div class="voice-btns">
+                    <label class="file-upload-btn secondary tiny-btn">
+                      Upload
+                      <input type="file" id="winAudioFile" accept="audio/*" hidden>
+                    </label>
+                    <button type="button" id="recWinBtn" class="secondary tiny-btn">Record</button>
+                    <button type="button" id="playWinPreviewBtn" class="secondary tiny-btn">Play</button>
+                  </div>
+                  <span id="winVoiceStatus" class="tiny muted">Default fanfare</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Character Preview -->
+          <div class="creator-preview-col">
+            <div class="eyebrow">LIVE PREVIEW</div>
+            <div id="livePreviewCard" class="live-preview-card">
+              <div id="liveHands" class="live-hands">🤚🏽 ✋🏽</div>
+              <div id="liveFace" class="live-face">🧔🏽‍♂️</div>
+              <strong id="liveName">Nawab</strong>
+              <span id="liveThrowLabel" class="throw-badge">Classic Glide</span>
+            </div>
+            <button type="button" id="livePreviewThrowBtn" class="secondary full-btn">Test Card Throw</button>
+            <button type="button" id="saveCharacterBtn" class="primary">Save Character</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME TABLE -->
+    <section id="game" class="game hidden">
+      <div class="game-heading">
+        <div>
+          <div class="eyebrow" id="tableEyebrow">OFFLINE TABLE</div>
+          <h2 id="tableTitle">Your table</h2>
+        </div>
+        <div class="heading-actions">
+          <select id="inGameThrowSelect" class="compact-select" title="Change your card throw animation">
+            <option value="glide">Throw: Glide</option>
+            <option value="slam">Throw: Slam</option>
+            <option value="spin">Throw: Spin</option>
+            <option value="curve">Throw: Curve</option>
+            <option value="royal">Throw: Royal</option>
+            <option value="snap">Throw: Snap</option>
+          </select>
+          <button id="soundBtn" class="secondary">Sound: ON</button>
+          <button id="rulesBtn" class="secondary">Rules</button>
+          <button id="newGameBtn" class="secondary">Lobby</button>
+        </div>
+      </div>
+
+      <div id="players" class="players"></div>
+
+      <div id="tableCenter" class="table-center">
+        <div id="thollaBanner" class="tholla-banner hidden" aria-live="assertive">
+          <span class="tholla-title">THOLLA!</span>
+          <span id="thollaSub" class="tholla-sub">Sur stops — cards picked up</span>
+        </div>
+
+        <div class="table-felt-ring"></div>
+        <div class="table-logo">THOLLA</div>
+        <div class="table-subtitle">ROYAL CARD TABLE</div>
+        <div id="turnStatus" class="turn-status">Preparing game…</div>
+        <div id="trick" class="trick"></div>
+        <div id="tableMessage" class="table-message">Your cards are below.</div>
+
+        <div id="resultBox" class="result-box hidden">
+          <div id="loserHeadline" class="loser-headline"></div>
+          <ol id="standingsList" class="standings-list"></ol>
+          <button id="playAgainBtn" class="primary result-btn">Play again</button>
+        </div>
+      </div>
+
+      <div class="hand-header">
+        <div class="human-identity">
+          <div id="humanHandAvatar" class="mini-avatar"></div>
+          <div>
+            <div class="eyebrow">YOUR HAND &amp; THROW</div>
+            <h3 id="handTitle">Your cards</h3>
+          </div>
+        </div>
+        <span id="handCount" class="count-pill">0 cards</span>
+      </div>
+
+      <div class="hand-stage">
+        <div id="humanHandsVisual" class="player-hands-visual" aria-hidden="true">
+          <span class="hand-glove left-hand">🤚🏽</span>
+          <span class="hand-glove right-hand">✋🏽</span>
+        </div>
+        <div id="hand" class="hand"></div>
+      </div>
+
+      <div class="bottom-actions">
+        <button id="sortBtn" class="secondary">Sort cards</button>
+        <span class="muted tiny">Click a gold-bordered card when it is your turn to throw it onto the table.</span>
+      </div>
+
+      <section id="rulesPanel" class="rules-panel hidden">
+        <strong>Confirmed THOLLA Rules</strong>
+        <ul>
+          <li><strong>First Sur:</strong> Random player starts. Ace of Spades holder must play it in Sur 1. Everyone else must play Hukam (♠) if they have any; only if void in ♠ may they play another suit (no Tholla in Sur 1).</li>
+          <li><strong>Second Sur:</strong> Whoever played Ace of Spades in Sur 1 leads Sur 2 with any card.</li>
+          <li><strong>Tholla (Sur 2+):</strong> If a player has no card of the led suit and plays off-suit, the player who led that suit gets Tholla, the Sur stops immediately, that lead player picks up all cards in the Sur, and leads the next Sur.</li>
+          <li><strong>No Tholla:</strong> Highest rank card (A &gt; K &gt; Q &gt; J &gt; … &gt; 2) leads the next Sur.</li>
+          <li><strong>Finish &amp; Wind-up:</strong> Players who empty their hand are out; out bots are skipped. When you finish, the game winds up, ranks remaining bots by cards, and declares the loser.</li>
+        </ul>
+      </section>
+    </section>
+
+    <footer>THOLLA · Royal Edition · Custom Characters, Voices &amp; Rooms</footer>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
