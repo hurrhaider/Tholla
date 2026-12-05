@@ -4,5 +4,5 @@
 // When empty, rooms sync across browser tabs via localStorage / BroadcastChannel.
 
 window.THOLLA_ONLINE_CONFIG = {
-  databaseURL: ""
+  databaseURL: "https://tholla-f9909-default-rtdb.firebaseio.com"
 };
